@@ -5,7 +5,8 @@ import msgRoutes from "./Routes/msg.route.js";
 import path from "path"
 import {connectDB} from "./lib/db.js"
 import cookieparser from "cookie-parser"
-
+import { ENV } from "./lib/env.js";
+import cors from "cors"
 
 dotenv.config() //Ye line .env ko load karti hai.
 const app = express()
@@ -15,7 +16,9 @@ console.log("this is dirname " + __dirname); //this is dirname D:\web and app\No
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json())
+app.use(cors({ origin: ENV.CLIENT_URL, credentials: true }));
 app.use(cookieparser())
+
 app.use("/api/auth", authRoutes)
 app.use("/api/messages", msgRoutes)
 
