@@ -1,5 +1,5 @@
 import cloudinary from "../lib/cloudinary.js";
-// import { getReceiverSocketId, io } from "../lib/socket.js";
+import { getReceiverSocketId, io } from "../lib/socket.js";
 import Message from "../models/Message.js";
 import User from "../models/User.js";
 
@@ -39,6 +39,7 @@ export const sendMessage = async (req, res) => {
     const { text, image } = req.body;
     const { id: receiverId } = req.params;
     const senderId = req.user._id;
+console.log("this is reciever id "+ receiverId);
 
     if (!text && !image) {
       return res.status(400).json({ message: "Text or image is required." });
@@ -64,17 +65,21 @@ export const sendMessage = async (req, res) => {
       text,
       image: imageUrl,
     });
+const newmsg = await  newMessage.save();
+    console.log("this is new msg" + newmsg);
+    
 
-    await newMessage.save();
 
-    const receiverSocketId = getReceiverSocketId(receiverId);
+    const receiverSocketId = await  getReceiverSocketId(receiverId);
+    console.log("this is receiverSocketId" + receiverSocketId);
+    
     if (receiverSocketId) {
       io.to(receiverSocketId).emit("newMessage", newMessage);
     }
 
     res.status(201).json(newMessage);
   } catch (error) {
-    console.log("Error in sendMessage controller: ", error.message);
+    console.log("Error in sendMessage controller ===>: ", error.message);
     res.status(500).json({ error: "Internal server error" });
   }
 };

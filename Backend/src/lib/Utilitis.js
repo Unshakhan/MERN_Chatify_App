@@ -9,11 +9,10 @@ export const generateToken = (userId,res)=>{
     // console.log(process.env.JWT_SECRET + "this is jwt secret");
     
     res.cookie("jwt",token,{
-        maXAge: 7*24*60*60*1000,
+        maxAge: 7*24*60*60*1000,
         httpOnly : true,
-        sameSite:"strict",
-        secure:process.env.NODE_ENV === 
-        "development" ? false : true,
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    secure: process.env.NODE_ENV === "production" ? true : false,
     });
     return token
 }
